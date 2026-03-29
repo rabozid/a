@@ -1,0 +1,292 @@
+𝑹𝒀𝑨𝑫 𝑨𝑩𝑶𝒁𝑬𝑫, [29/03/2026 12:53 ص]
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تطبيق ناقل المطور | Naqel Pro</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #2ecc71;
+            --secondary: #2c3e50;
+            --accent: #f1c40f;
+            --danger: #e74c3c;
+            --bg: #f4f7f6;
+            --transition: all 0.3s ease;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            margin: 0;
+            background-color: #d1d8e0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        /* إطار الهاتف المطور */
+        .mobile-frame {
+            width: 360px;
+            height: 740px;
+            background: white;
+            border: 12px solid #333;
+            border-radius: 40px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.3);
+        }
+
+        header {
+            background: var(--primary);
+            color: white;
+            padding: 20px 15px;
+            text-align: center;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        /* الشاشات */
+        .screen {
+            display: none;
+            padding: 20px;
+            height: calc(100% - 145px);
+            overflow-y: auto;
+            animation: fadeIn 0.4s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .active { display: block; }
+
+        /* العناصر المشتركة */
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            margin-bottom: 15px;
+            border: 1px solid #eee;
+        }
+
+        .map-placeholder {
+            width: 100%;
+            height: 160px;
+            background: #e0e0e0 url('https://via.placeholder.com/400x200?text=Live+GPS+Map') center/cover;
+            border-radius: 12px;
+            margin-bottom: 15px;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 10px;
+            background: var(--primary);
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .btn:active { transform: scale(0.95); }
+
+        /* خيارات الشاحنات */
+        .truck-options {
+            display: flex;
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        .truck-card {
+            flex: 1;
+            text-align: center;
+            padding: 10px;
+            border: 2px solid #eee;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .truck-card i { font-size: 20px; margin-bottom: 5px; }
+        .truck-card.selected { border-color: var(--primary); background: #eafaf1; color: var(--primary); }
+
+        /* الإدارة */
+        .stat-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .stat-box {
+            background: var(--secondary);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        /* شريط التنقل */
+        nav {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 70px;
+            background: white;
+            display: flex;
+            border-top: 1px solid #eee;
+            padding-bottom: 10px;
+        }
+
+        nav button {
+            flex: 1;
+            border: none;
+            background: none;
+            color: #bdc3c7;
+
+𝑹𝒀𝑨𝑫 𝑨𝑩𝑶𝒁𝑬𝑫, [29/03/2026 12:53 ص]
+cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+        }
+
+        nav button i { font-size: 18px; margin-bottom: 4px; }
+        nav button.active-nav { color: var(--primary); }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 10px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            box-sizing: border-box;
+        }
+    </style>
+</head>
+<body>
+
+<div class="mobile-frame">
+    <header>
+        <i class="fas fa-user-circle"></i>
+        <span>ناقل برو</span>
+        <i class="fas fa-bell"></i>
+    </header>
+
+    <div id="customer-screen" class="screen active">
+        <div class="map-placeholder"></div>
+        <div class="card">
+            <input type="text" placeholder="📍 من أين سيتم الشحن؟">
+            <input type="text" placeholder="🏁 إلى أين التوصيل؟">
+        </div>
+
+        <div class="truck-options">
+            <div class="truck-card selected" onclick="selectTruck(this)">
+                <i class="fas fa-shuttle-van"></i><br><small>خفيف</small>
+            </div>
+            <div class="truck-card" onclick="selectTruck(this)">
+                <i class="fas fa-truck"></i><br><small>متوسط</small>
+            </div>
+            <div class="truck-card" onclick="selectTruck(this)">
+                <i class="fas fa-truck-moving"></i><br><small>ثقيل</small>
+            </div>
+        </div>
+
+        <button class="btn" onclick="requestService()">تأكيد الطلب (45.00 د.ل)</button>
+    </div>
+
+    <div id="driver-screen" class="screen">
+        <h3>مرحباً كابتن أحمد 👋</h3>
+        <div class="card" style="background: #ebf5fb;">
+            <p>الحالة الآن: <strong>متاح للعمل</strong></p>
+        </div>
+        
+        <div class="card" style="border-left: 5px solid var(--accent);">
+            <p><i class="fas fa-map-marker-alt"></i> طلب جديد: حي الأندلس</p>
+            <p><small>المسافة لجمع الشحنة: 1.5 كم</small></p>
+            <div style="display:flex; gap:10px;">
+                <button class="btn" onclick="acceptOrder()">قبول</button>
+                <button class="btn" style="background:#bdc3c7">تجاهل</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="admin-screen" class="screen">
+        <h3>لوحة التحكم</h3>
+        <div class="stat-grid">
+            <div class="stat-box">
+                <small>إجمالي الرحلات</small>
+                <h3>1,240</h3>
+            </div>
+            <div class="stat-box" style="background: var(--primary);">
+                <small>الأرباح اليومية</small>
+                <h3>850 د.ل</h3>
+            </div>
+        </div>
+        <div class="card" style="margin-top:15px;">
+            <h4>السائقين المتصلين</h4>
+            <ul style="list-style:none; padding:0; font-size:14px;">
+                <li>🟢 محمد علي - شاحنة ثقيلة</li>
+                <li>🟢 سامي محمود - بورتر</li>
+                <li>🔴 خالد عيسى - غير متصل</li>
+            </ul>
+        </div>
+    </div>
+
+    <nav>
+        <button class="active-nav" onclick="switchScreen('customer-screen', this)">
+            <i class="fas fa-home"></i>الرئيسية
+        </button>
+        <button onclick="switchScreen('driver-screen', this)">
+            <i class="fas fa-steering-wheel"></i>السائق
+        </button>
+        <button onclick="switchScreen('admin-screen', this)">
+            <i class="fas fa-chart-line"></i>الإدارة
+        </button>
+    </nav>
+</div>
+
+<script>
+    function switchScreen(screenId, btnElement) {
+        // إخفاء كافة الشاشات
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        // إظهار الشاشة المختارة
+        document.getElementById(screenId).classList.add('active');
+        
+        // تحديث شكل أزرار التنقل
+        document.querySelectorAll('nav button').forEach(b => b.classList.remove('active-nav'));
+        btnElement.classList.add('active-nav');
+    }
+
+    function selectTruck(element) {
+
+𝑹𝒀𝑨𝑫 𝑨𝑩𝑶𝒁𝑬𝑫, [29/03/2026 12:53 ص]
+document.querySelectorAll('.truck-card').forEach(c => c.classList.remove('selected'));
+        element.classList.add('selected');
+    }
+
+    function requestService() {
+        const btn = event.target;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> جاري البحث...';
+        setTimeout(() => {
+            alert("✨ تم العثور على سائق! سيصلك خلال 10 دقائق.");
+            btn.innerHTML = 'تأكيد الطلب (45.00 د.ل)';
+        }, 2000);
+    }
+
+    function acceptOrder() {
+        alert("✅ تم قبول الطلب. يرجى التوجه لموقع العميل.");
+    }
+</script>
+
+</body>
+</html>
